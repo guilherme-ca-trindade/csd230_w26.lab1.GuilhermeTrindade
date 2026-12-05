@@ -6,6 +6,7 @@ import io.jsonwebtoken.JwtParser;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Component;
@@ -26,8 +27,9 @@ import java.util.stream.Collectors;
 @Component
 public class JwtUtil {
 
-    // Demo only. A real deployment reads this from configuration, never from source control.
-    private final String secret_key = "mysecretkey";
+    // Lab 7: injected from app.jwt.secret. Locally that is the classroom value in
+    // application.properties; on Render it is ${JWT_SECRET} from the service environment.
+    private final String secret_key;
 
     // 60 * 60 * 1000 milliseconds - one hour
     private long accessTokenValidity = 60 * 60 * 1000;
@@ -37,7 +39,8 @@ public class JwtUtil {
     private final String TOKEN_HEADER = "Authorization";
     private final String TOKEN_PREFIX = "Bearer ";
 
-    public JwtUtil() {
+    public JwtUtil(@Value("${app.jwt.secret}") String secretKey) {
+        this.secret_key = secretKey;
         this.jwtParser = Jwts.parser().setSigningKey(secret_key);
     }
 

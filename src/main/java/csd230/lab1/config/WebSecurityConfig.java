@@ -5,6 +5,8 @@ import csd230.lab1.services.CustomUserDetailsService;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -15,6 +17,8 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+
+import java.util.Arrays;
 
 /**
  * Lecture 2.6: the rules. The filter chain runs before any controller, so a request that
@@ -45,10 +49,27 @@ public class WebSecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, Environment environment) throws Exception {
+        // Lab 7: these rules only apply to the Render deployment, so local runs are unaffected.
+        boolean render = environment.acceptsProfiles(Profiles.of("render"));
+
         http
             .authorizeHttpRequests((requests) -> requests
                 // order matters - specific rules first, the catch-all last
+
+                // Lab 7: the H2 console is never reachable on public hosting.
+                .requestMatchers(request -> render
+                        && request.getRequestURI().startsWith("/h2-console")).denyAll()
+
+                // Lab 7: the React shell and its build assets have to load before anyone
+                // can sign in. Reads only - no anonymous writes come through here.
+                .requestMatchers(request -> render
+                        && ("GET".equals(request.getMethod()) || "HEAD".equals(request.getMethod()))
+                        && (Arrays.asList(RenderSpaConfig.DOCUMENT_PATHS).contains(request.getRequestURI())
+                            || request.getRequestURI().equals("/index.html")
+                            || request.getRequestURI().equals("/favicon.svg")
+                            || request.getRequestURI().equals("/icons.svg")
+                            || request.getRequestURI().startsWith("/assets/"))).permitAll()
 
                 // 1. public: login and register have to work before anyone is logged in.
                 //    /error has to be public too, or the 404 from BookNotFoundAdvice is
@@ -116,8 +137,12 @@ public class WebSecurityConfig {
             );
 
         // the H2 console renders in frames and sends no CSRF token, so it needs both
-        // of these or it comes back as a blank page
-        http.headers(headers -> headers.frameOptions(frameOptions -> frameOptions.disable()));
+        // of these or it comes back as a blank page.
+        // Lab 7: only outside render - the console is denied there, so the deployed app
+        // keeps its clickjacking protection.
+        if (!render) {
+            http.headers(headers -> headers.frameOptions(frameOptions -> frameOptions.disable()));
+        }
         // Lecture 2.9: same reasoning for /api/rest/** - a REST client holds no session
         // and so has no CSRF token to send. The browser routes keep the normal protection.
         http.csrf(csrf -> csrf.ignoringRequestMatchers("/h2-console/**", "/api/rest/**"));
