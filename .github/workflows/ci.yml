@@ -48,3 +48,20 @@ jobs:
           MVNW_VERBOSE=true ./mvnw -B clean verify
       - name: Build the Linux application image
         run: docker build --tag course-app:ci .
+
+  deploy:
+    # Only after the gate above is green, and only for a real push to this branch.
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/lab7-cloud-deployment'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask Render to deploy the commit that just passed
+        shell: bash
+        run: |
+          # The whole hook URL is the credential, so it stays in a secret and is
+          # never echoed. ref pins the deploy to this exact tested commit.
+          curl --fail --silent --show-error --get \
+            --data-urlencode "ref=$GITHUB_SHA" \
+            "${{ secrets.RENDER_DEPLOY_HOOK_URL }}" \
+            --output /dev/null
+          echo "Deploy requested for $GITHUB_SHA"
