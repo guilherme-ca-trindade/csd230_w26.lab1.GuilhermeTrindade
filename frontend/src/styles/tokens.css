@@ -1,0 +1,62 @@
+/* frontend/src/styles/tokens.css
+   Lab 8: every colour, space and radius in the store is named here and nowhere else.
+   Before this file the values were typed inline in App.css, so "the grey box" was
+   #f9f9f9 in one rule and #ccc in another with nothing tying them together. */
+
+:root {
+  /* Warm paper palette. The store sells books and boxed games, so the background is
+     closer to paper than to the default white, and the primary is a clay red that
+     reads as inviting rather than corporate blue. */
+  --paper: #fbf7f0;
+  --paper-deep: #f3ebdf;
+  --surface: #ffffff;
+  --surface-sunken: #faf6f0;
+
+  --ink: #2a2420;
+  --ink-soft: #5c5047;
+  --ink-muted: #8a7a6c;
+
+  --primary: #c25b3a;
+  --primary-strong: #a2462a;
+  --primary-wash: #fbeee8;
+
+  --accent: #2f6f6b;
+  --accent-wash: #e6f0ef;
+
+  --gold: #d99a30;
+  --gold-wash: #fdf3e0;
+
+  --danger: #b3382c;
+  --danger-wash: #fbeceb;
+  --success: #3f7d4e;
+  --success-wash: #ecf5ee;
+
+  --line: #e8dfd3;
+  --line-strong: #d8cbba;
+
+  /* Spacing scale: a 4px base, so gaps line up instead of drifting between 10 and 20. */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+
+  --radius-sm: 6px;
+  --radius: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+
+  --shadow-sm: 0 1px 2px rgba(42, 36, 32, 0.06);
+  --shadow: 0 2px 8px rgba(42, 36, 32, 0.08);
+  --shadow-lg: 0 12px 28px rgba(42, 36, 32, 0.12);
+
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* A serif for headings carries the bookshop feel without downloading a web font,
+     which also keeps the Render cold start fast. */
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+
+  --page-width: 1120px;
+  --ease: 160ms ease;
+}

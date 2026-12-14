@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { hasRole } from './tokenRoles.js';
+import { hasRole } from '../lib/tokenRoles.js';
 import { AuthContext } from './AuthContext.js';
 
 export default function AuthProvider({ children }) {

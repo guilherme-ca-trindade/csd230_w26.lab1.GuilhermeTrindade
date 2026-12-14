@@ -1,9 +1,9 @@
 name: Verify and deploy
 on:
   push:
-    branches: [lab7-cloud-deployment]
+    branches: [lab8-refine]
   pull_request:
-    branches: [lab7-cloud-deployment]
+    branches: [lab8-refine]
 permissions:
   contents: read
 jobs:
@@ -52,7 +52,7 @@ jobs:
   deploy:
     # Only after the gate above is green, and only for a real push to this branch.
     needs: test
-    if: github.event_name == 'push' && github.ref == 'refs/heads/lab7-cloud-deployment'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/lab8-refine'
     runs-on: ubuntu-latest
     steps:
       - name: Ask Render to deploy the commit that just passed
