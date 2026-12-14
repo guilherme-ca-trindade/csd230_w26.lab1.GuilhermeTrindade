@@ -31,6 +31,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 @SpringBootApplication
@@ -297,6 +298,32 @@ public class Application implements CommandLineRunner {
         addBookIfMissing("Spring MVC Basics", 29.99, 5, "Course Example", "9780000000011");
         addBookIfMissing("Thymeleaf in Practice", 34.99, 4, "Course Example", "9780000000012");
 
+        // Lab 8: the board game shelf is the part of this store a visitor actually browses,
+        // so it is seeded as a real catalogue rather than the single demo row Lab 5 left.
+        // Repeat-safe by title, so a restart or a Render redeploy rebuilds exactly this shelf.
+        addBoardGameIfMissing("Catan", 54.99, 8, "Klaus Teuber",
+                3, 4, 75, false, LocalDate.of(1995, 9, 1));
+        addBoardGameIfMissing("Ticket to Ride", 59.99, 6, "Alan R. Moon",
+                2, 5, 60, false, LocalDate.of(2004, 1, 1));
+        addBoardGameIfMissing("Pandemic", 44.99, 7, "Matt Leacock",
+                2, 4, 45, true, LocalDate.of(2008, 1, 1));
+        addBoardGameIfMissing("Carcassonne", 39.99, 9, "Klaus-Jurgen Wrede",
+                2, 5, 45, false, LocalDate.of(2000, 1, 1));
+        addBoardGameIfMissing("Wingspan", 64.99, 5, "Elizabeth Hargrave",
+                1, 5, 70, false, LocalDate.of(2019, 1, 1));
+        addBoardGameIfMissing("Azul", 44.99, 10, "Michael Kiesling",
+                2, 4, 40, false, LocalDate.of(2017, 1, 1));
+        addBoardGameIfMissing("Codenames", 24.99, 14, "Vlaada Chvatil",
+                2, 8, 15, false, LocalDate.of(2015, 1, 1));
+        addBoardGameIfMissing("7 Wonders", 54.99, 6, "Antoine Bauza",
+                3, 7, 30, false, LocalDate.of(2010, 1, 1));
+        addBoardGameIfMissing("Spirit Island", 89.99, 3, "R. Eric Reuss",
+                1, 4, 120, true, LocalDate.of(2017, 1, 1));
+        addBoardGameIfMissing("Gloomhaven: Jaws of the Lion", 79.99, 4, "Isaac Childres",
+                1, 4, 120, true, LocalDate.of(2020, 1, 1));
+        addBoardGameIfMissing("Everdell", 69.99, 5, "James A. Wilson",
+                1, 4, 80, false, LocalDate.of(2018, 1, 1));
+
         // Lab 3: no shared cart is seeded any more. Carts belong to a user now, and
         // CartController creates one the first time that user opens their cart.
         // The carts the Lab 1 demo left behind have no owner and are unreachable
@@ -342,6 +369,22 @@ public class Application implements CommandLineRunner {
             book.setProductId("SKU-" + isbn);
             bookRepository.save(book);
         }
+    }
+
+    /**
+     * Lab 8: mirrors addBookIfMissing. Keyed on the title so running it again after a
+     * restart adds nothing twice, which is what makes the Render shelf reproducible.
+     */
+    private void addBoardGameIfMissing(String title, double price, int copies, String designer,
+                                       int minPlayers, int maxPlayers, int playTimeMinutes,
+                                       boolean cooperative, LocalDate releaseDate) {
+        if (!boardGameRepository.findByTitle(title).isEmpty()) return;
+        BoardGameEntity game = new BoardGameEntity(title, price, copies, designer,
+                minPlayers, maxPlayers, playTimeMinutes, cooperative, releaseDate);
+        // a readable business key, same shape as the book SKUs: SKU-BG-TICKET-TO-RIDE
+        game.setProductId("SKU-BG-" + title.toUpperCase(Locale.ROOT)
+                .replaceAll("[^A-Z0-9]+", "-").replaceAll("(^-|-$)", ""));
+        boardGameRepository.save(game);
     }
 
     private static void banner(String title) {
